@@ -2,7 +2,7 @@
 
 **Local-first all-in-one developer, design, document, and media utility suite — 96+ tools in a single lightweight desktop app or standalone web file.**
 
-[![Release](https://img.shields.io/badge/version-2.0.0-18181b?style=flat-square)](https://github.com/Yazechi/Toolix/releases/latest)
+[![Release](https://img.shields.io/badge/version-2.0.1-18181b?style=flat-square)](https://github.com/Yazechi/Toolix/releases/latest)
 [![Tauri](https://img.shields.io/badge/Tauri-v2-24C8DB?style=flat-square&logo=tauri&logoColor=white)](https://tauri.app)
 [![Rust](https://img.shields.io/badge/Rust-Backend-000000?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](LICENSE)
@@ -70,12 +70,12 @@ Client-side document and data conversion powered by `mammoth.js`, `pdf.js`, `jsP
 ### Option 1: Desktop App (Recommended)
 Download the latest installer directly below or browse all versions on the [GitHub Releases](https://github.com/Yazechi/Toolix/releases) page:
 
-| Platform | Direct Downloads (v2.0.0) |
+| Platform | Direct Downloads (v2.0.1) |
 | :--- | :--- |
-| **Windows (x64)** | [Toolix_2.0.0_x64-setup.exe](https://github.com/Yazechi/Toolix/releases/download/v2.0.0/Toolix_2.0.0_x64-setup.exe) · [Toolix_2.0.0_x64_en-US.msi](https://github.com/Yazechi/Toolix/releases/download/v2.0.0/Toolix_2.0.0_x64_en-US.msi) |
-| **macOS (Apple Silicon)** | [Toolix_2.0.0_aarch64.dmg](https://github.com/Yazechi/Toolix/releases/download/v2.0.0/Toolix_2.0.0_aarch64.dmg) · [Toolix_aarch64.app.tar.gz](https://github.com/Yazechi/Toolix/releases/download/v2.0.0/Toolix_aarch64.app.tar.gz) |
-| **macOS (Intel)** | [Toolix_2.0.0_x64.dmg](https://github.com/Yazechi/Toolix/releases/download/v2.0.0/Toolix_2.0.0_x64.dmg) · [Toolix_x64.app.tar.gz](https://github.com/Yazechi/Toolix/releases/download/v2.0.0/Toolix_x64.app.tar.gz) |
-| **Linux (x86_64)** | [Toolix_2.0.0_amd64.AppImage](https://github.com/Yazechi/Toolix/releases/download/v2.0.0/Toolix_2.0.0_amd64.AppImage) · [Toolix_2.0.0_amd64.deb](https://github.com/Yazechi/Toolix/releases/download/v2.0.0/Toolix_2.0.0_amd64.deb) · [Toolix-2.0.0-1.x86_64.rpm](https://github.com/Yazechi/Toolix/releases/download/v2.0.0/Toolix-2.0.0-1.x86_64.rpm) |
+| **Windows (x64)** | [Toolix_2.0.1_x64-setup.exe](https://github.com/Yazechi/Toolix/releases/download/v2.0.1/Toolix_2.0.1_x64-setup.exe) · [Toolix_2.0.1_x64_en-US.msi](https://github.com/Yazechi/Toolix/releases/download/v2.0.1/Toolix_2.0.1_x64_en-US.msi) |
+| **macOS (Apple Silicon)** | [Toolix_2.0.1_aarch64.dmg](https://github.com/Yazechi/Toolix/releases/download/v2.0.1/Toolix_2.0.1_aarch64.dmg) · [Toolix_aarch64.app.tar.gz](https://github.com/Yazechi/Toolix/releases/download/v2.0.1/Toolix_aarch64.app.tar.gz) |
+| **macOS (Intel)** | [Toolix_2.0.1_x64.dmg](https://github.com/Yazechi/Toolix/releases/download/v2.0.1/Toolix_2.0.1_x64.dmg) · [Toolix_x64.app.tar.gz](https://github.com/Yazechi/Toolix/releases/download/v2.0.1/Toolix_x64.app.tar.gz) |
+| **Linux (x86_64)** | [Toolix_2.0.1_amd64.AppImage](https://github.com/Yazechi/Toolix/releases/download/v2.0.1/Toolix_2.0.1_amd64.AppImage) · [Toolix_2.0.1_amd64.deb](https://github.com/Yazechi/Toolix/releases/download/v2.0.1/Toolix_2.0.1_amd64.deb) · [Toolix-2.0.1-1.x86_64.rpm](https://github.com/Yazechi/Toolix/releases/download/v2.0.1/Toolix-2.0.1-1.x86_64.rpm) |
 
 No runtime setup required. On first use of the Media Downloader, Toolix automatically downloads `yt-dlp` and `ffmpeg`.
 
