@@ -5190,7 +5190,7 @@ async function fetchHeaders() {
   out.className = 'output-box';
   const c = startTask('Fetching headers...');
   try {
-    if (isTauri()) {
+    if (hasTauriDesktop()) {
       const r = await tauriInvoke('native_http_headers', { url, method: 'GET' });
       const lines = [
         `Status   : ${r.status} ${r.status_text}`,
@@ -5222,7 +5222,7 @@ async function fetchHeaders() {
 async function getIPInfo() {
   const ip = $('ip-in').value.trim();
   const c = startTask('Fetching IP info...');
-  if (isTauri()) {
+  if (hasTauriDesktop()) {
     try {
       const d = await tauriInvoke('native_ip_info', { ip: ip || null });
       if (d.success === false) throw new Error(d.message || 'Lookup failed');
@@ -5340,7 +5340,7 @@ async function lookupDNS() {
   if (!domain) return;
   const c = startTask('Querying DNS...');
   try {
-    const data = isTauri()
+    const data = hasTauriDesktop()
       ? await tauriInvoke('native_dns_lookup', { domain, recordType: type })
       : await (await fetch(`https://dns.google/resolve?name=${domain}&type=${type}`, { signal: c.signal })).json();
     if (c.signal.aborted) return endTask();
@@ -5359,7 +5359,7 @@ async function lookupWhois() {
   if (!domain) return;
   const c = startTask('Looking up WHOIS...');
   try {
-    if (isTauri()) {
+    if (hasTauriDesktop()) {
       $('whois-out').textContent = await tauriInvoke('native_whois', { domain });
       return endTask();
     }
@@ -5377,7 +5377,7 @@ async function checkSSL() {
   if (!domain) return;
   const c = startTask('Checking SSL...');
   try {
-    if (isTauri()) {
+    if (hasTauriDesktop()) {
       const r = await tauriInvoke('native_ssl_check', { host: domain, port: 443 });
       $('ssl-out').textContent = [
         `Host        : ${r.host}:${r.port}`,
@@ -5408,7 +5408,7 @@ async function startPortScan() {
   const host = $('pscan-host').value.trim();
   if (!host) return;
   const common = [21, 22, 25, 53, 80, 110, 143, 443, 3306, 3389, 5432, 8080, 27017];
-  if (isTauri()) {
+  if (hasTauriDesktop()) {
     const c = startTask(`Scanning ${host}...`);
     try {
       $('pscan-out').textContent = `Native TCP scan on ${host}...\n`;
@@ -5485,7 +5485,7 @@ async function testCORS() {
   out.textContent = 'Testing...';
   out.className = 'output-box';
   try {
-    if (isTauri()) {
+    if (hasTauriDesktop()) {
       const r = await tauriInvoke('native_http_headers', { url, method: 'OPTIONS' });
       const corsEntries = Object.entries(r.cors_headers || {});
       if (corsEntries.length) {
@@ -7193,7 +7193,7 @@ window.addEventListener('resize', () => { if (_activeTool === 'viewport-info') v
 // =========================================================================
 // TAURI v2 DESKTOP BRIDGE (CORS-FREE NETWORK + NATIVE YT-DLP / FFMPEG)
 // =========================================================================
-function isTauri() {
+function hasTauriDesktop() {
   return !!(window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function');
 }
 function tauriInvoke(cmd, args = {}) {
@@ -7202,7 +7202,7 @@ function tauriInvoke(cmd, args = {}) {
 
 async function initTauriBridge() {
   const badge = $('yt-engine-badge');
-  if (!isTauri()) {
+  if (!hasTauriDesktop()) {
     if (badge) badge.textContent = 'Web Mode (Install Desktop App for yt-dlp)';
     return;
   }
@@ -7263,7 +7263,7 @@ async function initTauriBridge() {
 }
 
 async function ytEnsureDepsManual() {
-  if (!isTauri()) return showToast('Available in Toolix Desktop App', 'warn');
+  if (!hasTauriDesktop()) return showToast('Available in Toolix Desktop App', 'warn');
   $('yt-prog-wrap').classList.remove('hidden');
   $('yt-native-log').textContent = 'Checking / downloading yt-dlp and ffmpeg...';
   startTask('Preparing yt-dlp & ffmpeg...');
@@ -7278,7 +7278,7 @@ async function ytEnsureDepsManual() {
 }
 
 async function ytUpdateEngine() {
-  if (!isTauri()) return showToast('Available in Toolix Desktop App', 'warn');
+  if (!hasTauriDesktop()) return showToast('Available in Toolix Desktop App', 'warn');
   $('yt-prog-wrap').classList.remove('hidden');
   startTask('Updating yt-dlp...');
   try {
@@ -7294,7 +7294,7 @@ async function ytUpdateEngine() {
 async function ytNativeInspect() {
   const url = ($('yt-native-url').value || '').trim();
   if (!url) return showToast('Paste a video URL first', 'warn');
-  if (!isTauri()) return showToast('Native yt-dlp requires the Toolix Desktop App', 'warn');
+  if (!hasTauriDesktop()) return showToast('Native yt-dlp requires the Toolix Desktop App', 'warn');
   startTask('Fetching media metadata...');
   try {
     const info = await tauriInvoke('media_fetch_info', {
@@ -7320,7 +7320,7 @@ async function ytNativeInspect() {
 async function ytNativeDownload() {
   const url = ($('yt-native-url').value || '').trim();
   if (!url) return showToast('Paste a video URL first', 'warn');
-  if (!isTauri()) return showToast('Native yt-dlp requires the Toolix Desktop App', 'warn');
+  if (!hasTauriDesktop()) return showToast('Native yt-dlp requires the Toolix Desktop App', 'warn');
   $('yt-prog-wrap').classList.remove('hidden');
   $('yt-prog-fill').style.width = '2%';
   $('yt-native-log').textContent = 'Starting yt-dlp download...\n';
@@ -7346,7 +7346,7 @@ async function ytNativeDownload() {
 }
 
 async function ytOpenDownloads() {
-  if (!isTauri()) return showToast('Available in Toolix Desktop App', 'warn');
+  if (!hasTauriDesktop()) return showToast('Available in Toolix Desktop App', 'warn');
   try { await tauriInvoke('open_downloads_folder'); } catch (e) { showToast(String(e), 'error'); }
 }
 
