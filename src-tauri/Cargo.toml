@@ -1,0 +1,28 @@
+[package]
+name = "toolix"
+version = "2.0.0"
+description = "Toolix — All-in-One Developer, Design & Media Utility Suite"
+authors = ["Toolix"]
+edition = "2021"
+
+[lib]
+name = "toolix_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
+futures-util = "0.3"
+zip = "2"
+tar = "0.4"
+xz2 = "0.1"
+tokio-rustls = "0.26"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+rustls-pki-types = "1"
+x509-parser = "0.16"

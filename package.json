@@ -1,0 +1,15 @@
+{
+  "name": "toolix",
+  "version": "2.0.0",
+  "description": "Toolix — Local-First All-in-One Developer, Design & Media Desktop Suite",
+  "private": true,
+  "scripts": {
+    "prepare-dist": "node scripts/prepare-dist.mjs",
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0"
+  }
+}

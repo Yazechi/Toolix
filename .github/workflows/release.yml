@@ -1,0 +1,75 @@
+name: 'Build & Release Toolix Desktop'
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  publish-tauri:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: 'windows-latest'
+            args: ''
+          - platform: 'macos-latest'
+            args: '--target aarch64-apple-darwin'
+          - platform: 'macos-latest'
+            args: '--target x86_64-apple-darwin'
+          - platform: 'ubuntu-22.04'
+            args: ''
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux system dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install dependencies & generate platform icons
+        run: |
+          npm install
+          npx tauri icon src-tauri/icons/icon.png
+
+      - name: Build & Publish Release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: 'Toolix v__VERSION__'
+          releaseBody: |
+            ## Toolix Desktop v__VERSION__
+            All-in-One Local-First Developer, Design, Document & Media Utility Suite (96+ tools).
+
+            ### Highlights
+            - **Native CORS-Free Network Tools**: HTTP Header Viewer, CORS Tester, SSL/TLS Inspector, TCP Port Scanner, WHOIS, DNS & IP Info.
+            - **Built-in `yt-dlp` + `ffmpeg` Media Downloader**: Supports 1,000+ platforms (YouTube, TikTok, Instagram, Facebook, X/Twitter, Reddit, Twitch & more) with automatic first-run download and 1-click updates.
+            - **Universal File Converter**: Client-side DOCX ↔ PDF, Markdown, HTML, CSV, JSON, and Images → PDF.
+
+            Download the installer for your platform below and run — no setup required.
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}
