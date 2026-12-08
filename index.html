@@ -17,15 +17,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/sql-formatter/15.3.1/sql-formatter.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.14.9/beautify-html.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/sql-formatter/15.3.1/sql-formatter.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.14.9/beautify-html.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root {
   --bg: #09090b;
@@ -519,7 +519,11 @@ body.sidebar-collapsed .sidebar-footer-info { display: none; }
 /* Main content */
 .main { flex: 1; overflow-y: auto; padding: 24px 32px 48px; }
 .split-view { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-@media (max-width: 960px) { .split-view { grid-template-columns: 1fr; } }
+.split-view .panel { max-width: none; margin: 0; }
+.split-view .panel.split-secondary { display: block; border-left: 1px solid var(--border); padding-left: 20px; }
+.split-bar { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 16px; background: var(--bg2); border-bottom: 1px solid var(--border); font-size: 0.76rem; color: var(--text2); flex-shrink: 0; }
+.split-bar.show { display: flex; }
+@media (max-width: 960px) { .split-view { grid-template-columns: 1fr; } .split-view .panel.split-secondary { border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 20px; } }
 
 /* Panels */
 .panel { display: none; max-width: 1200px; margin: 0 auto; animation: fadeIn 0.15s ease; }
@@ -1004,9 +1008,9 @@ canvas { max-width: 100%; border-radius: var(--radius); }
         <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
       </button>
       <select id="font-size" onchange="changeFontSize()" title="Interface font size" style="width:76px;padding:4px 22px 4px 8px;height:30px;font-size:0.74rem">
-        <option value="13px">Small</option>
-        <option value="14px" selected>Med</option>
-        <option value="15.5px">Large</option>
+        <option value="14px">Small</option>
+        <option value="16px" selected>Med</option>
+        <option value="18px">Large</option>
       </select>
       <button class="icon-btn" onclick="exportSession()" title="Export tool outputs as JSON">
         <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1039,6 +1043,15 @@ canvas { max-width: 100%; border-radius: var(--radius); }
 
   <!-- WORKSPACE QUICK TABS -->
   <div class="tabs-bar" id="tabs-bar"></div>
+
+  <!-- SPLIT VIEW BAR -->
+  <div class="split-bar" id="split-bar">
+    <span>Split View Active — Right Pane Tool:</span>
+    <div class="flex items-center gap-2">
+      <select id="split-tool-select" onchange="setSplitTool(this.value)" style="width:220px;height:28px;padding:2px 24px 2px 8px;font-size:0.75rem"></select>
+      <button class="btn btn-ghost btn-sm" onclick="toggleSplit()">Close Split</button>
+    </div>
+  </div>
 
   <main class="main" id="main-scroll">
 
@@ -3624,6 +3637,7 @@ function navTo(id) {
   buildNav();
   renderTabs();
   if (id === 'home') renderDashboard();
+  if (typeof _isSplit !== 'undefined' && _isSplit && _splitToolId === id) setSplitTool(id);
 
   // Tool initializers
   if (id === 'password') genPwd();
@@ -6059,22 +6073,50 @@ function genBraille() {
 
 // ===== UX IMPROVEMENTS =====
 let _isSplit = false;
+let _splitToolId = 'scratchpad';
+
+function populateSplitSelect() {
+  const sel = $('split-tool-select');
+  if (!sel) return;
+  sel.innerHTML = TOOLS.filter(t => t.id !== 'home').map(t =>
+    `<option value="${t.id}" ${t.id === _splitToolId ? 'selected' : ''}>${t.cat} — ${t.name}</option>`
+  ).join('');
+}
+
+function setSplitTool(id) {
+  _splitToolId = id;
+  document.querySelectorAll('.panel.split-secondary').forEach(p => p.classList.remove('split-secondary'));
+  if (_isSplit) {
+    const targetId = id === _activeTool ? (TOOLS.find(t => t.id !== 'home' && t.id !== _activeTool)?.id || 'scratchpad') : id;
+    _splitToolId = targetId;
+    const p = $(`panel-${targetId}`);
+    if (p) p.classList.add('split-secondary');
+    const sel = $('split-tool-select');
+    if (sel) sel.value = targetId;
+  }
+}
+
 function toggleSplit() {
   _isSplit = !_isSplit;
   const main = document.querySelector('.main');
+  const bar = $('split-bar');
+  const btn = $('btn-split');
   main.classList.toggle('split-view', _isSplit);
+  if (bar) bar.classList.toggle('show', _isSplit);
+  if (btn) btn.classList.toggle('active', _isSplit);
   if (_isSplit) {
-    // Show current panel + home/dashboard as secondary? 
-    // Or just let user pick two. For now, we'll clone the active panel into a second slot.
-    showToast('Split view enabled! Select another tool.');
+    populateSplitSelect();
+    setSplitTool(_splitToolId === _activeTool ? 'scratchpad' : _splitToolId);
+    showToast('Split view enabled — choose a second tool above', 'success');
   } else {
-    showToast('Split view disabled');
+    document.querySelectorAll('.panel.split-secondary').forEach(p => p.classList.remove('split-secondary'));
+    showToast('Split view closed');
   }
 }
 
 function changeFontSize() {
   const size = $('font-size').value;
-  document.body.style.fontSize = size;
+  document.documentElement.style.fontSize = size;
   localStorage.setItem('toolix_font_size', size);
 }
 
@@ -6142,23 +6184,22 @@ function initPasteBtns() {
   });
 }
 
-// Init
-restoreInputs();
-initPasteBtns();
-initEmptyStates();
+// Init (safely guarded so no single tool can block startup)
+const _safeInit = fn => { try { fn(); } catch (e) { console.warn('Init warning:', e); } };
+_safeInit(restoreInputs);
+_safeInit(initPasteBtns);
+_safeInit(initEmptyStates);
 if (localStorage.getItem('toolix_font_size')) {
-  $('font-size').value = localStorage.getItem('toolix_font_size');
-  changeFontSize();
+  const savedSz = localStorage.getItem('toolix_font_size');
+  const fsEl = $('font-size');
+  if (fsEl && [...fsEl.options].some(o => o.value === savedSz)) {
+    fsEl.value = savedSz;
+    changeFontSize();
+  }
 }
 document.addEventListener('input', saveInputs);
 document.addEventListener('change', saveInputs);
-updateGradient(); checkContrast(); genPwd(); buildDLUI();
-// Initialize tools that need a first render
-initTimestamp();
-checkProtocol();
-calcLoan();
-updateUnits();
-buildCron();
+[updateGradient, checkContrast, genPwd, buildDLUI, initTimestamp, checkProtocol, calcLoan, updateUnits, buildCron].forEach(_safeInit);
 
 // ===== JSON PATH EXPLORER =====
 function jpQuery() {
@@ -6220,8 +6261,8 @@ function jpBuildTree(node, depth) {
   return `<div style="color:var(--text3)">${isArr?'[':'{'}</div>${rows}<div style="padding-left:${depth*14}px;color:var(--text3)">${isArr?']':'}'}</div>`;
 }
 
-// Service Worker Registration for PWA (only on http/https)
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+// Service Worker Registration for PWA (only on web http/https, NEVER inside Tauri desktop)
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.__TAURI__) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed:', err));
   });
@@ -7108,8 +7149,8 @@ function vpRender() {
 }
 window.addEventListener('resize', () => { if (_activeTool === 'viewport-info') vpRender(); });
 
-// Run initializers for new tools
-sgUpdate(); fgUpdate(); convertCurl(); calcChmod(); calcCIDR(); renderHttpCodes(); mdtInit(); envToJson(); tomlToJson(); runJsonDiff(); noteInit(); vpRender();
+// Run initializers for new tools safely
+[sgUpdate, fgUpdate, convertCurl, calcChmod, calcCIDR, renderHttpCodes, mdtInit, envToJson, tomlToJson, runJsonDiff, noteInit, vpRender].forEach(_safeInit);
 
 // =========================================================================
 // TAURI v2 DESKTOP BRIDGE (CORS-FREE NETWORK + NATIVE YT-DLP / FFMPEG)
@@ -7131,35 +7172,55 @@ async function initTauriBridge() {
   const pill = document.querySelector('.pill-stat');
   if (pill) pill.innerHTML = '<span class="dot"></span>Desktop Engine · Native';
 
-  try {
-    const st = await tauriInvoke('media_check_deps');
-    if (badge) {
-      badge.textContent = (st.ytdlp_installed && st.ffmpeg_installed)
-        ? 'yt-dlp + ffmpeg Ready'
-        : 'Auto-downloads yt-dlp & ffmpeg on first use';
-    }
-  } catch (e) {
-    if (badge) badge.textContent = 'Desktop Ready';
-  }
-
-  // Listen for setup & download progress events from Rust
+  // Listen for setup & download progress events from Rust BEFORE triggering auto-setup
   if (window.__TAURI__.event && window.__TAURI__.event.listen) {
     window.__TAURI__.event.listen('media-setup-progress', ev => {
       const p = ev.payload || {};
-      $('yt-prog-wrap').classList.remove('hidden');
-      $('yt-prog-fill').style.width = Math.min(100, Math.round(p.percent || 0)) + '%';
-      $('yt-native-log').textContent = p.message || 'Setting up media engine...';
-      if (p.stage === 'done' && badge) badge.textContent = 'yt-dlp + ffmpeg Ready';
+      const pct = Math.min(100, Math.round(p.percent || 0));
+      const msg = p.message || 'Setting up media engine...';
+      if ($('yt-prog-wrap')) $('yt-prog-wrap').classList.remove('hidden');
+      if ($('yt-prog-fill')) $('yt-prog-fill').style.width = pct + '%';
+      if ($('yt-native-log')) $('yt-native-log').textContent = msg;
+      if (p.stage === 'done') {
+        if (badge) badge.textContent = 'yt-dlp + ffmpeg Ready';
+        endTask();
+        showToast('yt-dlp & ffmpeg ready!', 'success');
+      } else {
+        if (badge) badge.textContent = `Setting up (${pct}%)...`;
+        if ($('task-msg')) $('task-msg').textContent = `${msg} (${pct}%)`;
+        if ($('task-bar')) $('task-bar').classList.add('show');
+      }
     });
     window.__TAURI__.event.listen('media-dl-log', ev => {
       const line = String(ev.payload || '');
-      $('yt-prog-wrap').classList.remove('hidden');
+      if ($('yt-prog-wrap')) $('yt-prog-wrap').classList.remove('hidden');
       const m = line.match(/(\d+(?:\.\d+)?)%/);
-      if (m) $('yt-prog-fill').style.width = Math.min(100, parseFloat(m[1])) + '%';
+      if (m && $('yt-prog-fill')) $('yt-prog-fill').style.width = Math.min(100, parseFloat(m[1])) + '%';
       const box = $('yt-native-log');
-      box.textContent += (box.textContent ? '\n' : '') + line;
-      box.scrollTop = box.scrollHeight;
+      if (box) {
+        box.textContent += (box.textContent ? '\n' : '') + line;
+        box.scrollTop = box.scrollHeight;
+      }
     });
+  }
+
+  try {
+    const st = await tauriInvoke('media_check_deps');
+    if (st.ytdlp_installed && st.ffmpeg_installed) {
+      if (badge) badge.textContent = 'yt-dlp + ffmpeg Ready';
+    } else {
+      // Auto-download yt-dlp & ffmpeg on first launch with visible progress
+      if (badge) badge.textContent = 'Downloading yt-dlp & ffmpeg...';
+      if ($('task-msg')) $('task-msg').textContent = 'First-time setup: Downloading yt-dlp & ffmpeg...';
+      if ($('task-bar')) $('task-bar').classList.add('show');
+      await tauriInvoke('media_ensure_deps');
+      if (badge) badge.textContent = 'yt-dlp + ffmpeg Ready';
+      endTask();
+    }
+  } catch (e) {
+    endTask();
+    if (badge) badge.textContent = 'Setup paused (retry in Media Downloader)';
+    console.warn('Media engine auto-setup:', e);
   }
 }
 
