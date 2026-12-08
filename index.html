@@ -6,8 +6,32 @@
 <title>Toolix — All-in-One Developer & Utility Suite</title>
 <meta name="theme-color" content="#09090b" id="meta-theme-color">
 <script>
-  // Only inject manifest link on http/https — file:// blocks it with CORS errors
-  if (location.protocol !== 'file:') {
+  // Surface any uncaught startup error visually instead of failing silently
+  window.addEventListener('error', function (ev) {
+    try {
+      var b = document.getElementById('toolix-err-banner');
+      if (!b) {
+        b = document.createElement('div');
+        b.id = 'toolix-err-banner';
+        b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fecaca;padding:8px 14px;font:12px/1.4 monospace;border-bottom:1px solid #ef4444;display:flex;justify-content:space-between;align-items:center;gap:12px;';
+        document.documentElement.appendChild(b);
+      }
+      b.innerHTML = '<span>Toolix Error: ' + String(ev.message || ev.error) + ' (line ' + (ev.lineno || '?') + ')</span><button onclick="this.parentNode.remove()" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:2px 8px;cursor:pointer">Dismiss</button>';
+    } catch (_) {}
+  });
+  // Purge any stale Service Worker from v2.0.0 inside Tauri desktop so fresh assets always load
+  if ('serviceWorker' in navigator && window.__TAURI__) {
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      if (regs.length) {
+        Promise.all(regs.map(function (r) { return r.unregister(); })).then(function () {
+          if (window.caches) caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).finally(function () { location.reload(); });
+          else location.reload();
+        });
+      }
+    }).catch(function () {});
+  }
+  // Only inject manifest link on web http/https (not file:// or Tauri)
+  if (location.protocol !== 'file:' && !window.__TAURI__) {
     const l = document.createElement('link');
     l.rel = 'manifest'; l.href = 'manifest.json';
     document.head.appendChild(l);
@@ -3458,10 +3482,22 @@ const TOOLS = [
 
 const FEATURED_IDS = ['file-converter', 'shadow-glass', 'curl-conv', 'live-sandbox', 'json-diff', 'scratchpad'];
 
-let _favs = JSON.parse(localStorage.getItem('toolix_favs') || '[]');
-let _recent = JSON.parse(localStorage.getItem('toolix_recent') || '[]');
-let _collapsed = JSON.parse(localStorage.getItem('toolix_collapsed') || '{}');
-let _tabs = JSON.parse(localStorage.getItem('toolix_tabs') || '["home"]');
+function safeJson(key, fallback, expectArray) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    if (expectArray) return Array.isArray(parsed) ? parsed : fallback;
+    return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+let _favs = safeJson('toolix_favs', [], true);
+let _recent = safeJson('toolix_recent', [], true);
+let _collapsed = safeJson('toolix_collapsed', {}, false);
+let _tabs = safeJson('toolix_tabs', ['home'], true);
 let _activeTool = 'home';
 let _homeCat = 'All';
 
@@ -3732,10 +3768,12 @@ function toggleDesktopSidebar() {
   localStorage.setItem('toolix_sidebar_collapsed', collapsed ? '1' : '0');
 }
 
-// Restore appearance preferences
-applyThemeMode(localStorage.getItem('toolix_theme_mode') || (localStorage.getItem('toolix_theme') === 'light' ? 'light' : 'dark'));
-setAccent(localStorage.getItem('toolix_accent') || 'mono');
-if (localStorage.getItem('toolix_sidebar_collapsed') === '1') document.body.classList.add('sidebar-collapsed');
+// Restore appearance preferences safely
+try {
+  applyThemeMode(localStorage.getItem('toolix_theme_mode') || (localStorage.getItem('toolix_theme') === 'light' ? 'light' : 'dark'));
+  setAccent(localStorage.getItem('toolix_accent') || 'mono');
+  if (localStorage.getItem('toolix_sidebar_collapsed') === '1') document.body.classList.add('sidebar-collapsed');
+} catch (e) { console.warn('Theme restore warning:', e); }
 
 // ===== SPOTLIGHT COMMAND PALETTE (CTRL+K) =====
 let _cmdkIndex = 0;
@@ -3885,9 +3923,9 @@ document.addEventListener('keydown', e => {
   }
 });
 
-buildNav();
-renderTabs();
-renderDashboard();
+try { buildNav(); } catch (e) { console.error('buildNav:', e); }
+try { renderTabs(); } catch (e) { console.error('renderTabs:', e); }
+try { renderDashboard(); } catch (e) { console.error('renderDashboard:', e); }
 
 // ===== MULTI-PLATFORM DOWNLOADER =====
 // NOTE: YouTube has blocked all automated downloading since mid-2025.
